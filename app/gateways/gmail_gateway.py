@@ -11,6 +11,8 @@ from googleapiclient.errors import HttpError
 
 from app.errors import GatewayError
 
+SOURCE_HEADER = "X-Triage-Source-Id"
+
 
 @dataclass(frozen=True)
 class EmailMessage:
@@ -85,12 +87,44 @@ class GmailGateway:
                 "gmail", f"Applying label {label_name!r} to {message_id} failed: {exc}"
             ) from exc
 
-    def create_draft(self, thread_id: str, to: str, subject: str, body_text: str) -> str:
+    def find_draft_id(self, thread_id: str, source_message_id: str) -> str | None:
+        """The draft this system already wrote in reply to a message, if
+        any. Matched on a header, so a draft a person started on the same
+        thread is not mistaken for ours."""
+        drafts_api = self._service.users().drafts()
+        try:
+            listed = drafts_api.list(userId="me", maxResults=500).execute()
+            for entry in listed.get("drafts", []):
+                if entry.get("message", {}).get("threadId") != thread_id:
+                    continue
+                draft = drafts_api.get(userId="me", id=entry["id"], format="full").execute()
+                headers = draft.get("message", {}).get("payload", {}).get("headers", [])
+                if any(
+                    h["name"].lower() == SOURCE_HEADER.lower() and h["value"] == source_message_id
+                    for h in headers
+                ):
+                    return entry["id"]
+        except Exception as exc:
+            raise GatewayError(
+                "gmail", f"Looking for a draft on thread {thread_id} failed: {exc}"
+            ) from exc
+        return None
+
+    def create_draft(
+        self,
+        thread_id: str,
+        to: str,
+        subject: str,
+        body_text: str,
+        source_message_id: str | None = None,
+    ) -> str:
         reply_subject = subject if subject.lower().startswith("re:") else f"Re: {subject}"
 
         mime_message = MIMEText(body_text)
         mime_message["To"] = to
         mime_message["Subject"] = reply_subject
+        if source_message_id:
+            mime_message[SOURCE_HEADER] = source_message_id
 
         raw = base64.urlsafe_b64encode(mime_message.as_bytes()).decode("ascii")
         body = {"message": {"raw": raw, "threadId": thread_id}}

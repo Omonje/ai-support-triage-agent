@@ -57,6 +57,23 @@ query ($boardId: ID!) {
 )
 
 
+_FIND_BY_MESSAGE_ID_QUERY = (
+    """
+query ($boardId: ID!, $messageId: String!) {
+  items_page_by_column_values(
+    board_id: $boardId, limit: 1,
+    columns: [{column_id: "%s", column_values: [$messageId]}]
+  ) {
+    items {
+      id
+    }
+  }
+}
+"""
+    % COLUMN_GMAIL_MESSAGE_ID
+)
+
+
 @dataclass(frozen=True)
 class TriageRecord:
     gmail_message_id: str
@@ -98,6 +115,13 @@ class MondayGateway:
 
         data = self._execute(_CREATE_ITEM_MUTATION, variables)
         return data["create_item"]["id"]
+
+    def find_item_id(self, gmail_message_id: str) -> str | None:
+        """The board item already written for this Gmail message, if any."""
+        variables = {"boardId": self._board_id, "messageId": gmail_message_id}
+        data = self._execute(_FIND_BY_MESSAGE_ID_QUERY, variables)
+        items = data["items_page_by_column_values"]["items"]
+        return items[0]["id"] if items else None
 
     def update_item_status(self, item_id: str, status: str, gmail_draft_id: str | None = None) -> None:
         column_values = {COLUMN_STATUS: {"label": status}}

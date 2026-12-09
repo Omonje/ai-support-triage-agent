@@ -43,7 +43,15 @@ def process_one_message(
     kb_articles,
     confidence_threshold: float,
     slack_gateway=None,
-) -> ProcessingResult:
+) -> ProcessingResult | None:
+    # An earlier run may have written the board item and stopped before
+    # marking the message processed. Finish that step, create nothing.
+    existing_item_id = monday_gateway.find_item_id(message.id)
+    if existing_item_id is not None:
+        gmail_gateway.mark_processed(message.id)
+        logger.info("Message %s already on the board, marked processed", message.id)
+        return None
+
     classification = classify(llm_gateway, message.subject, message.body)
     decision = decide_escalation(classification, confidence_threshold)
 
@@ -62,9 +70,16 @@ def process_one_message(
     else:
         retrieved = retrieve(message.body, kb_articles, top_k=2)
         draft = build_draft(llm_gateway, message.subject, message.body, retrieved)
-        gmail_draft_id = gmail_gateway.create_draft(
-            message.thread_id, message.sender, message.subject, draft.text
-        )
+        # Reuse the draft if an earlier run got this far and then stopped.
+        gmail_draft_id = gmail_gateway.find_draft_id(message.thread_id, message.id)
+        if gmail_draft_id is None:
+            gmail_draft_id = gmail_gateway.create_draft(
+                message.thread_id,
+                message.sender,
+                message.subject,
+                draft.text,
+                source_message_id=message.id,
+            )
         status = STATUS_DRAFT_READY
         kb_articles_used = ", ".join(article.id for article in retrieved)
         reasoning = classification.reasoning
@@ -123,7 +138,8 @@ def process_new_messages(
                 confidence_threshold=confidence_threshold,
                 slack_gateway=slack_gateway,
             )
-            results.append(result)
+            if result is not None:
+                results.append(result)
         except Exception as exc:
             logger.warning("Message %s failed to process: %s", message_id, exc)
             failures.append(ProcessingFailure(gmail_message_id=message_id, error=str(exc)))

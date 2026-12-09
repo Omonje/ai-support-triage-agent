@@ -45,7 +45,10 @@ class _FakeGmailGateway:
     def apply_label(self, message_id, label_name):
         self.applied_labels.append((message_id, label_name))
 
-    def create_draft(self, thread_id, to, subject, body_text):
+    def find_draft_id(self, thread_id, source_message_id):
+        return None
+
+    def create_draft(self, thread_id, to, subject, body_text, source_message_id=None):
         self.created_drafts.append((thread_id, to, subject, body_text))
         return "draft_1"
 
@@ -56,6 +59,9 @@ class _FakeGmailGateway:
 class _FakeMondayGateway:
     def __init__(self):
         self.created_records = []
+
+    def find_item_id(self, gmail_message_id):
+        return None
 
     def create_item(self, record):
         self.created_records.append(record)
