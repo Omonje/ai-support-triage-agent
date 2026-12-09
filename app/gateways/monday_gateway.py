@@ -11,15 +11,15 @@ from app.errors import GatewayError
 
 API_URL = "https://api.monday.com/v2"
 
-COLUMN_STATUS = "color_mm7tjn17"
-COLUMN_INTENT = "color_mm7tfbz2"
-COLUMN_URGENCY = "color_mm7t8wpv"
-COLUMN_CONFIDENCE = "numeric_mm7tgk70"
-COLUMN_GMAIL_MESSAGE_ID = "text_mm7tn406"
-COLUMN_GMAIL_DRAFT_ID = "text_mm7tsys9"
-COLUMN_KB_ARTICLES_USED = "text_mm7t7ccn"
-COLUMN_REASONING = "long_text_mm7trma5"
-COLUMN_PROCESSED_AT = "date_mm7tca2s"
+COLUMN_STATUS = "color_mm9w1mf8"
+COLUMN_INTENT = "color_mm9wx15k"
+COLUMN_URGENCY = "color_mm9w97f9"
+COLUMN_CONFIDENCE = "numeric_mm9wyb0p"
+COLUMN_GMAIL_MESSAGE_ID = "text_mm9wxr7q"
+COLUMN_GMAIL_DRAFT_ID = "text_mm9wbsbh"
+COLUMN_KB_ARTICLES_USED = "text_mm9wf114"
+COLUMN_REASONING = "long_text_mm9wyjb"
+COLUMN_PROCESSED_AT = "date_mm9wnhvk"
 
 _CREATE_ITEM_MUTATION = """
 mutation ($boardId: ID!, $itemName: String!, $columnValues: JSON!) {

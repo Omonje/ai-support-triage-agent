@@ -62,9 +62,9 @@ def test_create_item_sends_expected_column_values():
 
     variables = http_post.calls[0]["json"]["variables"]
     column_values = json.loads(variables["columnValues"])
-    assert column_values["color_mm7tjn17"] == {"label": "Draft Ready for Approval"}
-    assert column_values["numeric_mm7tgk70"] == 0.92
-    assert column_values["text_mm7tn406"] == "m1"
+    assert column_values["color_mm9w1mf8"] == {"label": "Draft Ready for Approval"}
+    assert column_values["numeric_mm9wyb0p"] == 0.92
+    assert column_values["text_mm9wxr7q"] == "m1"
 
 
 def test_create_item_raises_gateway_error_on_api_errors_field():
@@ -91,7 +91,7 @@ def test_update_item_status_sends_the_new_status_label():
 
     variables = http_post.calls[0]["json"]["variables"]
     column_values = json.loads(variables["columnValues"])
-    assert column_values["color_mm7tjn17"] == {"label": "Sent"}
+    assert column_values["color_mm9w1mf8"] == {"label": "Sent"}
 
 
 def test_update_item_status_raises_gateway_error_on_failure():
@@ -113,15 +113,15 @@ def test_list_items_with_status_returns_item_id_and_draft_id():
                                 {
                                     "id": "item_1",
                                     "column_values": [
-                                        {"id": "color_mm7tjn17", "text": "Draft Ready for Approval"},
-                                        {"id": "text_mm7tsys9", "text": "draft_a"},
+                                        {"id": "color_mm9w1mf8", "text": "Draft Ready for Approval"},
+                                        {"id": "text_mm9wbsbh", "text": "draft_a"},
                                     ],
                                 },
                                 {
                                     "id": "item_2",
                                     "column_values": [
-                                        {"id": "color_mm7tjn17", "text": "Draft Ready for Approval"},
-                                        {"id": "text_mm7tsys9", "text": "draft_b"},
+                                        {"id": "color_mm9w1mf8", "text": "Draft Ready for Approval"},
+                                        {"id": "text_mm9wbsbh", "text": "draft_b"},
                                     ],
                                 },
                             ]
@@ -157,22 +157,22 @@ def test_list_items_with_status_filters_out_items_with_a_different_status():
                                 {
                                     "id": "item_1",
                                     "column_values": [
-                                        {"id": "color_mm7tjn17", "text": "Draft Ready for Approval"},
-                                        {"id": "text_mm7tsys9", "text": "draft_a"},
+                                        {"id": "color_mm9w1mf8", "text": "Draft Ready for Approval"},
+                                        {"id": "text_mm9wbsbh", "text": "draft_a"},
                                     ],
                                 },
                                 {
                                     "id": "item_2",
                                     "column_values": [
-                                        {"id": "color_mm7tjn17", "text": "Escalated - Needs Human"},
-                                        {"id": "text_mm7tsys9", "text": "draft_b"},
+                                        {"id": "color_mm9w1mf8", "text": "Escalated - Needs Human"},
+                                        {"id": "text_mm9wbsbh", "text": "draft_b"},
                                     ],
                                 },
                                 {
                                     "id": "item_3",
                                     "column_values": [
-                                        {"id": "color_mm7tjn17", "text": "Draft Ready for Approval"},
-                                        {"id": "text_mm7tsys9", "text": "draft_c"},
+                                        {"id": "color_mm9w1mf8", "text": "Draft Ready for Approval"},
+                                        {"id": "text_mm9wbsbh", "text": "draft_c"},
                                     ],
                                 },
                             ]
